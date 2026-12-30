@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TDX META CREATE — License Control Panel</title>
+  <style>
+    :root {
+      --bg: #03091e;
+      --bg2: #071233;
+      --card: #0b1942;
+      --card2: #0f2257;
+      --border: rgba(56, 189, 248, 0.25);
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0c225c 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 20px; margin-bottom: 16px;
+    }
+    .brand h1 { font-size: 20px; color: var(--gold); letter-spacing: 0.4px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid var(--border); color: var(--accent);
+    }
+    .pill.ok { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+    .pill.err { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .stat .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: #fff; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px; margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #040b20; border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #fff; font-size: 13px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .hwid-row { display: flex; gap: 6px; }
+    .btn {
+      cursor: pointer; border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 13px; font-weight: 700; color: #fff; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #0284c7); }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #eab308); color: #0b1120; }
+    .btn-ok { background: #16a34a; }
+    .btn-warn { background: #d97706; }
+    .btn-danger { background: #dc2626; }
+    .btn-ghost { background: rgba(148, 163, 184, 0.16); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+    .banner {
+      display: none; padding: 12px 14px; border-radius: 12px; margin-top: 14px;
+      font-size: 13px; line-height: 1.5; border: 1px solid;
+    }
+    .banner.show { display: block; }
+    .banner.ok { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+    .banner.err { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .toolbar input { flex: 1; min-width: 200px; padding: 9px 12px; border-radius: 10px; background: #040b20; border: 1px solid rgba(148, 163, 184, 0.28); color: #fff; font-size: 13px; }
+    .toolbar select { padding: 9px 12px; border-radius: 10px; background: #040b20; border: 1px solid rgba(148, 163, 184, 0.28); color: #fff; font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .b-active { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .b-ban { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .b-exp { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .b-online { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .muted { color: var(--muted); font-size: 11px; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 99;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal {
+      width: 100%; max-width: 380px; background: var(--card2);
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+    }
+    .modal h2 { font-size: 19px; color: var(--gold); margin-bottom: 6px; text-align: center; }
+    .modal p { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+    .ks-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-radius: 14px; background: rgba(15, 34, 87, 0.7);
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="modal-bg">
+    <form id="loginForm" class="modal">
+      <h2>TDX META CREATE</h2>
+      <p>Enter Admin Password to open Control Panel</p>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Admin Password</label>
+        <input id="pwdInput" type="password" placeholder="Enter password..." required />
+      </div>
+      <div id="loginErr" class="muted" style="color:#fca5a5; margin-bottom:10px; min-height:16px;"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Panel</button>
+    </form>
+  </div>
+
+  <!-- Edit Expiry / Device Modal -->
+  <div id="editModal" class="modal-bg hidden">
+    <form id="editForm" class="modal">
+      <h2 id="editTitle">Edit License</h2>
+      <p id="editSub" class="mono"></p>
+      <div id="editFieldWrap" class="field" style="margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" id="editCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>TDX META CREATE — License Control</h1>
+        <p>Create, Bind Device ID, Set Expiry Date, Ban / Unban &amp; Delete Licenses</p>
+      </div>
+      <div class="top-actions">
+        <span id="connPill" class="pill">Connecting...</span>
+        <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+        <button id="lockBtn" class="btn btn-danger btn-sm" type="button">Lock</button>
+      </div>
+    </div>
+
+    <div class="ks-bar">
+      <div>
+        <strong id="ksText" style="font-size:13px;">App Status: Checking...</strong>
+        <div class="muted">Global switch pauses or activates all TDX META CREATE logins instantly</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="ksToggleBtn" class="btn btn-warn btn-sm" type="button">Toggle Kill Switch</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lbl">Total Licenses</div><div id="stTotal" class="val">0</div></div>
+      <div class="stat"><div class="lbl">Active</div><div id="stActive" class="val" style="color:#86efac;">0</div></div>
+      <div class="stat"><div class="lbl">Online Now</div><div id="stOnline" class="val" style="color:#7dd3fc;">0</div></div>
+      <div class="stat"><div class="lbl">Banned / Expired</div><div id="stBlocked" class="val" style="color:#fca5a5;">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Create New License</span>
+        <span class="muted">Matches TDX META CREATE App Device ID</span>
+      </div>
+      <form id="createForm" class="grid">
+        <div class="field">
+          <label>Client ID / Member Name</label>
+          <input id="clientInput" type="text" placeholder="e.g. buyer01 or Rahul" required />
+        </div>
+        <div class="field">
+          <label>Device ID (from App)</label>
+          <div class="hwid-row">
+            <input id="hwidInput" type="text" placeholder="AND-XXXX (blank = auto-lock)" />
+            <button id="pubBtn" class="btn btn-ghost btn-sm" type="button" title="Allow all devices">PUBLIC</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Validity / Expiry</label>
+          <select id="presetSelect">
+            <option value="1">1 Day</option>
+            <option value="7">7 Days</option>
+            <option value="30" selected>30 Days</option>
+            <option value="0">Lifetime</option>
+            <option value="custom">Custom Date...</option>
+          </select>
+        </div>
+        <div class="field" id="customDateWrap" style="display:none;">
+          <label>Select Expiry Date</label>
+          <input id="customDateInput" type="date" />
+        </div>
+        <div class="field">
+          <label>Custom Key (Optional)</label>
+          <input id="customKeyInput" type="text" placeholder="Auto: TDS-XXXX-XXXX-XXXX" />
+        </div>
+        <div>
+          <button id="createBtn" type="submit" class="btn btn-gold" style="width:100%;">+ Make License</button>
+        </div>
+      </form>
+      <div id="banner" class="banner"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>All Licenses</span>
+        <label class="muted" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input id="onlyTdxChk" type="checkbox" checked /> Show TDX META CREATE only
+        </label>
+      </div>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Search by Key, Client ID, or Device ID..." />
+        <select id="filterSelect">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="suspended">Banned</option>
+          <option value="expired">Expired</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>License Key</th>
+              <th>Client ID</th>
+              <th>Device ID (HWID)</th>
+              <th>Expiry Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="licBody">
+            <tr><td colspan="6" class="muted">Loading licenses...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Configuration (Change ADMIN_PASS before giving to buyer) ─────────────
+    const FIREBASE_PROJECT_ID = "fb-resend-otp";
+    const FIREBASE_API_KEY    = "AIzaSyBSRWUOkhV3rt-GmXM7Nm3Tkghn8Qbg1yA";
+    const SIGN_SECRET         = "AT_FB_OTP_2026_!9X#K7mQ_SECURE_SIGN_V2";
+    const ADMIN_PASS          = "tdx123456";
+    const APP_TAG             = "TDX_META_CREATE";
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/licenses`;
+
+    // Pure-JS SHA-256 + HMAC-SHA256
+    const sha256Bytes = (function () {
+      const K = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      return function (bytes) {
+        const l = bytes.length;
+        const bitLen = l * 8;
+        const paddedLen = Math.ceil((l + 9) / 64) * 64;
+        const p = new Uint8Array(paddedLen);
+        p.set(bytes);
+        p[l] = 0x80;
+        const view = new DataView(p.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+        const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+        const W = new Uint32Array(64);
+        for (let i = 0; i < paddedLen; i += 64) {
+          for (let t = 0; t < 16; t++) W[t] = view.getUint32(i + t * 4, false);
+          for (let t = 16; t < 64; t++) {
+            const s0 = rotr(7, W[t-15]) ^ rotr(18, W[t-15]) ^ (W[t-15] >>> 3);
+            const s1 = rotr(17, W[t-2]) ^ rotr(19, W[t-2]) ^ (W[t-2] >>> 10);
+            W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rotr(6,e) ^ rotr(11,e) ^ rotr(25,e);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+            const S0 = rotr(2,a) ^ rotr(13,a) ^ rotr(22,a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+        }
+        const out = new Uint8Array(32);
+        const ov = new DataView(out.buffer);
+        for (let i = 0; i < 8; i++) ov.setUint32(i * 4, H[i], false);
+        return out;
+      };
+    })();
+
+    function hmacSha256Hex(secretStr, msgStr) {
+      const enc = new TextEncoder();
+      let key = enc.encode(secretStr);
+      if (key.length > 64) key = sha256Bytes(key);
+      const padKey = new Uint8Array(64);
+      padKey.set(key);
+      const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+      for (let i = 0; i < 64; i++) { ipad[i] = padKey[i] ^ 0x36; opad[i] = padKey[i] ^ 0x5c; }
+      const msg = enc.encode(msgStr);
+      const inner = new Uint8Array(64 + msg.length);
+      inner.set(ipad); inner.set(msg, 64);
+      const innerHash = sha256Bytes(inner);
+      const outer = new Uint8Array(64 + 32);
+      outer.set(opad); outer.set(innerHash, 64);
+      return Array.from(sha256Bytes(outer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function signLicense(key, boundHwid, expiresAt, createdAt) {
+      const tok = boundHwid ? boundHwid.trim().toUpperCase() : "AUTO";
+      return hmacSha256Hex(SIGN_SECRET, `${key}|${tok}|${expiresAt}|${createdAt}`);
+    }
+
+    function genKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const arr = new Uint8Array(12);
+      crypto.getRandomValues(arr);
+      let s = "";
+      for (let i = 0; i < 12; i++) s += chars[arr[i] % chars.length];
+      return `TDS-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8,12)}`;
+    }
+
+    function fmtUtc(d) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`;
+    }
+
+    function isExpired(exp) {
+      const s = (exp || "").trim();
+      if (!s || s.toLowerCase() === "lifetime") return false;
+      const iso = s.replace(" UTC", "Z").replace(" ", "T");
+      const ms = Date.parse(iso.endsWith("Z") ? iso : iso + "Z");
+      return !Number.isNaN(ms) && Date.now() > ms;
+    }
+
+    function isOnline(lastSeen) {
+      if (!lastSeen || lastSeen === "Never") return false;
+      const iso = lastSeen.replace(" UTC", "Z").replace(" ", "T");
+      const ms = Date.parse(iso.endsWith("Z") ? iso : iso + "Z");
+      return !Number.isNaN(ms) && (Date.now() - ms) <= 300000;
+    }
+
+    function toFsFields(obj) {
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        out[k] = typeof v === "number"
+          ? { integerValue: String(Math.floor(v)) }
+          : { stringValue: String(v ?? "") };
+      }
+      return out;
+    }
+
+    function parseDoc(doc) {
+      const f = doc.fields || {};
+      const str = (k, d = "") => (f[k] && f[k].stringValue !== undefined ? String(f[k].stringValue) : d);
+      const id = (doc.name || "").split("/").pop();
+      const expiresAt = str("expires_at", "Lifetime") || "Lifetime";
+      const lastSeen = str("last_seen", "Never");
+      return {
+        id,
+        license_key: str("license_key", id),
+        client_name: str("client_name", ""),
+        bound_hwid: str("bound_hwid", ""),
+        status: str("status", "active"),
+        created_at: str("created_at", ""),
+        expires_at: expiresAt,
+        last_seen: lastSeen,
+        app_tag: str("app_tag", ""),
+        client_version: str("client_version", ""),
+        is_expired: isExpired(expiresAt),
+        is_online: isOnline(lastSeen)
+      };
+    }
+
+    async function fsFetch(url, opts = {}) {
+      const sep = url.includes("?") ? "&" : "?";
+      const full = `${url}${sep}key=${encodeURIComponent(FIREBASE_API_KEY)}`;
+      const res = await fetch(full, {
+        ...opts,
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (data.error && data.error.message) || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    let licenses = [];
+    let isPaused = false;
+
+    const el = id => document.getElementById(id);
+
+    function showBanner(type, html) {
+      const b = el("banner");
+      b.className = `banner show ${type}`;
+      b.innerHTML = html;
+    }
+
+    async function loadAll() {
+      el("connPill").textContent = "Syncing...";
+      el("connPill").className = "pill";
+      try {
+        let docs = [];
+        let pageToken = "";
+        do {
+          const q = pageToken ? `?pageSize=300&pageToken=${encodeURIComponent(pageToken)}` : "?pageSize=300";
+          const data = await fsFetch(`${FS_BASE}${q}`);
+          if (Array.isArray(data.documents)) docs = docs.concat(data.documents);
+          pageToken = data.nextPageToken || "";
+        } while (pageToken);
+
+        const gDoc = docs.find(d => d.name && d.name.endsWith("/_GLOBAL_CONFIG_"));
+        if (gDoc && gDoc.fields) {
+          const ks = (gDoc.fields.kill_switch && gDoc.fields.kill_switch.stringValue) || "OFF";
+          const st = (gDoc.fields.system_status && gDoc.fields.system_status.stringValue) || "ACTIVE";
+          isPaused = ks.toUpperCase() === "ON" || st.toUpperCase() !== "ACTIVE";
+        } else {
+          isPaused = false;
+        }
+        el("ksText").textContent = isPaused ? "App Status: PAUSED / LOCKED" : "App Status: ACTIVE (ONLINE)";
+        el("ksText").style.color = isPaused ? "#fca5a5" : "#86efac";
+        el("ksToggleBtn").textContent = isPaused ? "Turn App ON" : "Pause All (Kill Switch)";
+        el("ksToggleBtn").className = isPaused ? "btn btn-ok btn-sm" : "btn btn-warn btn-sm";
+
+        licenses = docs
+          .filter(d => d.name && !d.name.endsWith("/_GLOBAL_CONFIG_") && !d.name.endsWith("/APP_UPDATE"))
+          .map(parseDoc)
+          .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+
+        el("connPill").textContent = "Connected";
+        el("connPill").className = "pill ok";
+        render();
+      } catch (err) {
+        el("connPill").textContent = "Error";
+        el("connPill").className = "pill err";
+        el("licBody").innerHTML = `<tr><td colspan="6" style="color:#fca5a5;">Failed to load: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function filteredLicenses() {
+      const onlyTdx = el("onlyTdxChk").checked;
+      const q = el("searchInput").value.trim().toLowerCase();
+      const st = el("filterSelect").value;
+      return licenses.filter(l => {
+        if (onlyTdx && l.app_tag !== APP_TAG && !l.license_key.startsWith("TDS-") && !l.license_key.startsWith("TDX-") && !(l.client_version || "").includes("TDX")) {
+          return false;
+        }
+        if (st === "active" && (l.status !== "active" || l.is_expired)) return false;
+        if (st === "suspended" && l.status !== "suspended") return false;
+        if (st === "expired" && !l.is_expired) return false;
+        if (q) {
+          const hay = `${l.license_key} ${l.client_name} ${l.bound_hwid}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      const list = filteredLicenses();
+      const activeCnt = list.filter(l => l.status === "active" && !l.is_expired).length;
+      const onlineCnt = list.filter(l => l.is_online).length;
+      el("stTotal").textContent = list.length;
+      el("stActive").textContent = activeCnt;
+      el("stOnline").textContent = onlineCnt;
+      el("stBlocked").textContent = list.length - activeCnt;
+
+      if (!list.length) {
+        el("licBody").innerHTML = `<tr><td colspan="6" class="muted">No licenses found.</td></tr>`;
+        return;
+      }
+
+      el("licBody").innerHTML = list.map(l => {
+        const kEsc = esc(l.license_key);
+        const statusBadge = l.is_expired
+          ? `<span class="badge b-exp">Expired</span>`
+          : l.status === "active"
+            ? `<span class="badge b-active">Active</span>`
+            : `<span class="badge b-ban">Banned</span>`;
+        const onlineBadge = l.is_online ? ` <span class="badge b-online">Online</span>` : "";
+        const banLabel = l.status === "active" ? "Ban" : "Unban";
+        const banClass = l.status === "active" ? "btn-warn" : "btn-ok";
+        const hwidDisp = l.bound_hwid ? esc(l.bound_hwid) : `<span class="muted">Auto-lock on login</span>`;
+
+        return `
+          <tr>
+            <td>
+              <span class="mono" style="color:#facc15;font-weight:700;">${kEsc}</span>
+              <button class="btn btn-ghost btn-sm" onclick="copyVal('${kEsc}', this)" type="button">Copy</button>
+            </td>
+            <td>${esc(l.client_name || "—")}</td>
+            <td class="mono">${hwidDisp}</td>
+            <td>
+              <div>${esc(l.expires_at)}</div>
+              <div class="muted">Seen: ${esc(l.last_seen)}</div>
+            </td>
+            <td>${statusBadge}${onlineBadge}</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-sm ${banClass}" onclick="toggleBan('${kEsc}')" type="button">${banLabel}</button>
+                <button class="btn btn-sm btn-primary" onclick="editDevice('${kEsc}')" type="button">Device ID</button>
+                <button class="btn btn-sm btn-ghost" onclick="editDate('${kEsc}')" type="button">Date</button>
+                <button class="btn btn-sm btn-danger" onclick="delLic('${kEsc}')" type="button">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.copyVal = (val, btn) => {
+      navigator.clipboard.writeText(val).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    };
+
+    async function patchLic(key, fieldsObj) {
+      const mask = Object.keys(fieldsObj).map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+      await fsFetch(`${FS_BASE}/${encodeURIComponent(key)}?${mask}`, {
+        method: "PATCH",
+        body: JSON.stringify({ fields: toFsFields(fieldsObj) })
+      });
+      await loadAll();
+    }
+
+    window.toggleBan = async (key) => {
+      const l = licenses.find(x => x.license_key === key);
+      if (!l) return;
+      const next = l.status === "active" ? "suspended" : "active";
+      await patchLic(key, { status: next });
+    };
+
+    window.delLic = async (key) => {
+      if (!confirm(`Delete license ${key} permanently?`)) return;
+      await fsFetch(`${FS_BASE}/${encodeURIComponent(key)}`, { method: "DELETE" });
+      await loadAll();
+    };
+
+    let modalHandler = null;
+    function openModal(title, sub, html, onSubmit) {
+      el("editTitle").textContent = title;
+      el("editSub").textContent = sub;
+      el("editFieldWrap").innerHTML = html;
+      modalHandler = onSubmit;
+      el("editModal").classList.remove("hidden");
+    }
+    el("editCancelBtn").onclick = () => el("editModal").classList.add("hidden");
+    el("editForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (modalHandler) await modalHandler();
+      el("editModal").classList.add("hidden");
+    };
+
+    window.editDevice = (key) => {
+      const l = licenses.find(x => x.license_key === key);
+      if (!l) return;
+      openModal(
+        "Update Device ID",
+        key,
+        `<label>Device ID (blank = reset/auto-lock, or PUBLIC)</label>
+         <input id="mDevInput" type="text" value="${esc(l.bound_hwid)}" placeholder="AND-XXXX or PUBLIC or blank" />`,
+        async () => {
+          const clean = el("mDevInput").value.trim().toUpperCase();
+          const newSig = signLicense(key, clean, l.expires_at, l.created_at);
+          await patchLic(key, { bound_hwid: clean, auth_sig: newSig });
+        }
+      );
+    };
+
+    window.editDate = (key) => {
+      const l = licenses.find(x => x.license_key === key);
+      if (!l) return;
+      const curDate = (l.expires_at || "").slice(0, 10);
+      openModal(
+        "Change Expiry Date",
+        key,
+        `<label>New Expiry Date (leave blank for Lifetime)</label>
+         <input id="mDateInput" type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(curDate) ? curDate : ""}" />`,
+        async () => {
+          const dv = el("mDateInput").value.trim();
+          const newExp = dv ? `${dv} 23:59:59 UTC` : "Lifetime";
+          const newSig = signLicense(key, l.bound_hwid, newExp, l.created_at);
+          await patchLic(key, { expires_at: newExp, auth_sig: newSig, status: "active" });
+        }
+      );
+    };
+
+    el("presetSelect").onchange = () => {
+      el("customDateWrap").style.display = el("presetSelect").value === "custom" ? "block" : "none";
+    };
+    el("pubBtn").onclick = () => { el("hwidInput").value = "PUBLIC"; };
+
+    el("createForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const client = el("clientInput").value.trim();
+      const boundHwid = el("hwidInput").value.trim().toUpperCase();
+      const preset = el("presetSelect").value;
+      const customKey = el("customKeyInput").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      let expiresAt = "Lifetime";
+      if (preset === "custom") {
+        const dv = el("customDateInput").value.trim();
+        if (!dv) {
+          showBanner("err", "Please select a custom expiry date.");
+          return;
+        }
+        expiresAt = `${dv} 23:59:59 UTC`;
+      } else if (preset !== "0") {
+        expiresAt = fmtUtc(new Date(Date.now() + parseInt(preset, 10) * 86400000));
+      }
+
+      const key = customKey.length >= 4 ? customKey : genKey();
+      const createdAt = fmtUtc(new Date());
+      const authSig = signLicense(key, boundHwid, expiresAt, createdAt);
+
+      el("createBtn").disabled = true;
+      try {
+        await fsFetch(`${FS_BASE}?documentId=${encodeURIComponent(key)}`, {
+          method: "POST",
+          body: JSON.stringify({
+            fields: toFsFields({
+              license_key: key,
+              client_name: client,
+              bound_hwid: boundHwid,
+              status: "active",
+              created_at: createdAt,
+              expires_at: expiresAt,
+              last_seen: "Never",
+              last_login: "Never",
+              total_resends: 0,
+              total_checks: 0,
+              active_uptime: "0m",
+              client_version: "TDX META CREATE",
+              app_tag: APP_TAG,
+              auth_sig: authSig
+            })
+          })
+        });
+        const kEsc = esc(key);
+        showBanner("ok", `License Created! Key: <strong class="mono">${kEsc}</strong> &nbsp; <button class="btn btn-sm btn-ghost" onclick="copyVal('${kEsc}', this)" type="button">Copy Key</button>`);
+        el("clientInput").value = "";
+        el("hwidInput").value = "";
+        el("customKeyInput").value = "";
+        await loadAll();
+      } catch (err) {
+        showBanner("err", `Failed: ${esc(err.message)}`);
+      } finally {
+        el("createBtn").disabled = false;
+      }
+    };
+
+    el("ksToggleBtn").onclick = async () => {
+      const nextPaused = !isPaused;
+      await fsFetch(`${FS_BASE}/_GLOBAL_CONFIG_?updateMask.fieldPaths=kill_switch&updateMask.fieldPaths=system_status`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          fields: toFsFields({
+            kill_switch: nextPaused ? "ON" : "OFF",
+            system_status: nextPaused ? "PAUSED" : "ACTIVE"
+          })
+        })
+      });
+      await loadAll();
+    };
+
+    el("searchInput").oninput = render;
+    el("filterSelect").onchange = render;
+    el("onlyTdxChk").onchange = render;
+    el("refreshBtn").onclick = loadAll;
+
+    function unlockCheck() {
+      if (sessionStorage.getItem("tdx_panel_ok") === "1") {
+        el("loginModal").classList.add("hidden");
+        loadAll();
+      }
+    }
+    el("loginForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (el("pwdInput").value === ADMIN_PASS) {
+        sessionStorage.setItem("tdx_panel_ok", "1");
+        el("loginErr").textContent = "";
+        el("loginModal").classList.add("hidden");
+        loadAll();
+      } else {
+        el("loginErr").textContent = "Wrong admin password!";
+      }
+    };
+    el("lockBtn").onclick = () => {
+      sessionStorage.removeItem("tdx_panel_ok");
+      el("pwdInput").value = "";
+      el("loginModal").classList.remove("hidden");
+    };
+
+    unlockCheck();
+  </script>
+</body>
+</html>
